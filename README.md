@@ -2,16 +2,22 @@
 
 A new Flutter project.
 
-## Getting Started
+## GIT Server
 
-This project is a starting point for a Flutter application.
+Comandos:
+Revisar: git status
 
-A few resources to get you started if this is your first Flutter project:
+Actualizar hacia el servidor:
+git add .
+git commit -m "Actualización: descripción del cambio o mejoras"
+git push
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Actualizar desde el servidor:
+git pull
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Generar APK:
+flutter build apk --release
+
+Publicar APK:
+scp ./versionv2.json agarcia@10.10.10.193:/Data/sapo2024/Sitio_web/descargas/versionv2.json
+scp ./build/app/outputs/flutter-apk/app-release.apk agarcia@10.10.10.193:/Data/sapo2024/Sitio_web/descargas/sapo_chile.apk
