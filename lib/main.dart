@@ -3,6 +3,16 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:share_plus/share_plus.dart';
+import 'dart:convert';
+import 'dart:io';
+import 'package:http/http.dart' as http;
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:dio/dio.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:open_filex/open_filex.dart';
+
+// const Color primaryBlue = Colors.blue;
+const Color primaryBlue = Color(0xFF002E5D);
 
 void main() {
   runApp(const SapoChileApp());
@@ -20,6 +30,107 @@ class SapoChileApp extends StatelessWidget {
   }
 }
 
+////////////////////////////////////////////////////////////
+/// AUTO UPDATE CON PROGRESO
+////////////////////////////////////////////////////////////
+
+Future<void> checkForUpdate(BuildContext context) async {
+  try {
+    final response = await http.get(
+      Uri.parse("https://sapogis.ifop.cl/descargas/versionv2.json"),
+    );
+
+    if (response.statusCode == 200) {
+      final data = json.decode(response.body);
+
+      String latestVersion = data["version"];
+      String apkUrl = data["apk_url"];
+
+      PackageInfo packageInfo = await PackageInfo.fromPlatform();
+      String currentVersion = packageInfo.version;
+
+      if (latestVersion != currentVersion) {
+        _showUpdateDialog(context, apkUrl);
+      }
+    }
+  } catch (e) {
+    debugPrint("Error checking update: $e");
+  }
+}
+
+void _showUpdateDialog(BuildContext context, String apkUrl) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => AlertDialog(
+      title: const Text("Actualización disponible"),
+      content: const Text(
+          "Hay una nueva versión disponible.\n\n¿Desea descargarla ahora?"),
+      actions: [
+        TextButton(
+          child: const Text("Actualizar"),
+          onPressed: () {
+            Navigator.pop(context);
+            _downloadWithProgress(context, apkUrl);
+          },
+        ),
+      ],
+    ),
+  );
+}
+
+Future<void> _downloadWithProgress(BuildContext context, String url) async {
+  final dir = await getExternalStorageDirectory();
+  final filePath = "${dir!.path}/update.apk";
+
+  double progress = 0;
+
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) {
+      return StatefulBuilder(
+        builder: (context, setState) {
+          return AlertDialog(
+            title: const Text("Descargando actualización"),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                LinearProgressIndicator(
+                  value: progress,
+                  color: primaryBlue,
+                  backgroundColor: Colors.grey.shade300,
+                ),
+                const SizedBox(height: 16),
+                Text("${(progress * 100).toStringAsFixed(0)} %"),
+              ],
+            ),
+          );
+        },
+      );
+    },
+  );
+
+  await Dio().download(
+    url,
+    filePath,
+    onReceiveProgress: (received, total) {
+      if (total != -1) {
+        progress = received / total;
+        (context as Element).markNeedsBuild();
+      }
+    },
+  );
+
+  Navigator.pop(context); // cerrar diálogo progreso
+  OpenFilex.open(filePath);
+}
+
+
+////////////////////////////////////////////////////////////
+/// MODELO
+////////////////////////////////////////////////////////////
+
 class SapoItem {
   final String title;
   final String image;
@@ -28,43 +139,72 @@ class SapoItem {
   SapoItem(this.title, this.image, this.url);
 }
 
-class HomeScreen extends StatelessWidget {
+////////////////////////////////////////////////////////////
+/// HOME SCREEN
+////////////////////////////////////////////////////////////
+
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  String _version = "";
+
+  @override
+  void initState() {
+    super.initState();
+    _loadVersion();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      checkForUpdate(context);
+    });
+  }
+
+  Future<void> _loadVersion() async {
+    PackageInfo packageInfo = await PackageInfo.fromPlatform();
+    setState(() {
+      _version =
+      "${packageInfo.version} (${packageInfo.buildNumber})";
+    });
+  }
 
   void _showAboutDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text("Acerca de SAPO Chile"),
-          content: const SingleChildScrollView(
-            child: ListBody(
-              children: <Widget>[
-                Text("Sistema de Alerta, Predicción y Observación."),
-                SizedBox(height: 20),
-                Text("Versión 1.0.0"),
-                SizedBox(height: 10),
-                Text("Desarrollado por:"),
-                SizedBox(height: 10),
-                Text("Departamento de Oceanografía y Medio Ambiente, IFOP."),
-                SizedBox(height: 10),
-                Text(
-                  "© 2026 Todos los derechos reservados.",
-                  style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
-                ),
-              ],
-            ),
+      builder: (_) => AlertDialog(
+        title: const Text("Acerca de SAPO Chile"),
+        content: SingleChildScrollView(
+          child: ListBody(
+            children: [
+              const Text(
+                  "Sistema de Alerta, Predicción y Observación."),
+              const SizedBox(height: 20),
+              Text("Versión $_version"),
+              const SizedBox(height: 10),
+              const Text("Desarrollado por:"),
+              const SizedBox(height: 10),
+              const Text(
+                  "Departamento de Oceanografía y Medio Ambiente, IFOP."),
+              const SizedBox(height: 10),
+              const Text(
+                "© 2026 Todos los derechos reservados.",
+                style: TextStyle(
+                    fontSize: 12,
+                    fontStyle: FontStyle.italic),
+              ),
+            ],
           ),
-          actions: <Widget>[
-            TextButton(
-              child: const Text('Cerrar'),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
-        );
-      },
+        ),
+        actions: [
+          TextButton(
+            child: const Text('Cerrar'),
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
+      ),
     );
   }
 
@@ -95,21 +235,22 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: primaryBlue,
         title: const Text(
           "SAPO Chile",
           style: TextStyle(
-            color: Colors.blue, // Título en color azul
+            color: Colors.white,
             fontWeight: FontWeight.bold,
           ),
         ),
         centerTitle: true,
+        iconTheme: const IconThemeData(color: Colors.white),
+        // 🔵 ICONO DE INFORMACIÓN
         actions: [
           IconButton(
             icon: const Icon(Icons.info_outline),
-            tooltip: 'Acerca de SAPO Chile',
-            onPressed: () {
-              _showAboutDialog(context);
-            },
+            tooltip: "Acerca de",
+            onPressed: () => _showAboutDialog(context),
           ),
         ],
       ),
@@ -121,34 +262,52 @@ class HomeScreen extends StatelessWidget {
             style: TextStyle(fontSize: 16),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 10),
 
-          // Tarjetas
           Wrap(
             spacing: 16,
             runSpacing: 16,
             children: items.map((item) {
               return SizedBox(
-                width: MediaQuery.of(context).size.width / 2 - 24,
+                width:
+                MediaQuery.of(context).size.width / 2 - 24,
                 child: GestureDetector(
                   onTap: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => WebViewScreen(url: item.url),
+                        builder: (_) => WebViewScreen(
+                          url: item.url,
+                          title: item.title,
+                        ),
                       ),
                     );
                   },
                   child: Card(
                     elevation: 6,
+                    clipBehavior: Clip.antiAlias,
                     child: Column(
+                      crossAxisAlignment:
+                      CrossAxisAlignment.stretch,
                       children: [
-                        Image.asset(item.image, fit: BoxFit.cover),
+                        AspectRatio(
+                          aspectRatio: 16 / 9,
+                          child: Image.asset(
+                            item.image,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
                         Padding(
-                          padding: const EdgeInsets.all(8.0),
+                          padding:
+                          const EdgeInsets.all(8.0),
                           child: Text(
                             item.title,
                             textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: primaryBlue,
+                              fontSize: 15,
+                            ),
                           ),
                         ),
                       ],
@@ -159,9 +318,8 @@ class HomeScreen extends StatelessWidget {
             }).toList(),
           ),
 
-          const SizedBox(height: 30),
+          const SizedBox(height: 10),
 
-          // Botones inferiores
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -182,7 +340,7 @@ class HomeScreen extends StatelessWidget {
                 onPressed: () {
                   Share.share(
                     'Descarga la App SAPO Chile aquí:\n'
-                        'https://sapogis.ifop.cl/descargas/sapo-ifop.apk',
+                        'https://sapogis.ifop.cl/descargas/sapo_chile.apk',
                     subject: 'App SAPO Chile',
                   );
                 },
@@ -197,52 +355,72 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+////////////////////////////////////////////////////////////
+/// WEBVIEW (GEOLOCATION FIX ANDROID 12+)
+////////////////////////////////////////////////////////////
+
 class WebViewScreen extends StatefulWidget {
   final String url;
+  final String title;
 
-  const WebViewScreen({super.key, required this.url});
+  const WebViewScreen({
+    super.key,
+    required this.url,
+    required this.title,
+  });
 
   @override
   State<WebViewScreen> createState() => _WebViewScreenState();
 }
 
 class _WebViewScreenState extends State<WebViewScreen> {
-  InAppWebViewController? controller;
+  InAppWebViewController? _controller;
 
   @override
   void initState() {
     super.initState();
-    _requestLocationPermission();
+    _initPermissions();
   }
 
-  Future<void> _requestLocationPermission() async {
-    await Permission.location.request();
+  Future<void> _initPermissions() async {
+    // Verifica si el servicio de ubicación está activo
+    var status = await Permission.location.status;
+
+    if (!status.isGranted) {
+      await Permission.location.request();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("SAPO Chile")),
+      appBar: AppBar(
+        backgroundColor: primaryBlue,
+        title: Text(
+          widget.title,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        centerTitle: true,
+        iconTheme: const IconThemeData(color: Colors.white),
+      ),
       body: InAppWebView(
         initialUrlRequest: URLRequest(
           url: WebUri(widget.url),
         ),
-        initialOptions: InAppWebViewGroupOptions(
-          crossPlatform: InAppWebViewOptions(
-            javaScriptEnabled: true,
-            useShouldOverrideUrlLoading: true,
-          ),
-          android: AndroidInAppWebViewOptions(
-            useHybridComposition: true,
-            geolocationEnabled: true,
-          ),
-          ios: IOSInAppWebViewOptions(
-            allowsInlineMediaPlayback: true,
-          ),
+        initialSettings: InAppWebViewSettings(
+          javaScriptEnabled: true,
+          geolocationEnabled: true,
+          mediaPlaybackRequiresUserGesture: false,
         ),
-        onWebViewCreated: (c) {
-          controller = c;
+
+        onWebViewCreated: (controller) {
+          _controller = controller;
         },
+
+        // 🔥 ESTA ES LA CLAVE DEL FIX 🔥
         androidOnGeolocationPermissionsShowPrompt:
             (controller, origin) async {
           return GeolocationPermissionShowPromptResponse(
@@ -255,3 +433,4 @@ class _WebViewScreenState extends State<WebViewScreen> {
     );
   }
 }
+
