@@ -1,6 +1,7 @@
 # sapo_chile
 
 A new Flutter project.
+Andrés García F.
 
 ## GIT Server
 
@@ -15,7 +16,13 @@ git push
 Actualizar desde el servidor:
 git pull
 
+Actualizar Versión:
+Cambiar versión en versionv2.json: el número de la versión
+Aumentar número de versión en: pubspec.yaml
+
 Generar APK:
+flutter clean 
+flutter pub get
 flutter build apk --release
 
 Publicar APK:

@@ -212,11 +212,11 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final items = [
       SapoItem(
-          "Temperatura superficial",
+          "TSM",
           "assets/images/sapo1.png",
           "https://sapogis.ifop.cl/movil/tsm?token=DOMA_IFOP_777"),
       SapoItem(
-          "Anomalía temp. superficial",
+          "Anomalía TSM",
           "assets/images/sapo2.png",
           "https://sapogis.ifop.cl/movil/atsm?token=DOMA_IFOP_777"),
       SapoItem(
@@ -334,6 +334,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
                 icon: const Icon(Icons.email),
                 label: const Text("Contáctanos"),
+                style: ElevatedButton.styleFrom(
+                  foregroundColor: primaryBlue, // 🔵 texto azul
+                ),
               ),
               const SizedBox(width: 16),
               ElevatedButton.icon(
@@ -346,6 +349,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
                 icon: const Icon(Icons.share),
                 label: const Text("Compartir App"),
+                style: ElevatedButton.styleFrom(
+                  foregroundColor: primaryBlue, // 🔵 texto azul
+                ),
               ),
             ],
           ),
