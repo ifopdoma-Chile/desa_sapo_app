@@ -37,7 +37,7 @@ class SapoChileApp extends StatelessWidget {
 Future<void> checkForUpdate(BuildContext context) async {
   try {
     final response = await http.get(
-      Uri.parse("https://sapogis.ifop.cl/descargas/versionv2.json"),
+      Uri.parse("https://giscc.ifop.cl/descargas/versionv2.json"),
     );
 
     if (response.statusCode == 200) {
@@ -343,7 +343,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: () {
                   Share.share(
                     'Descarga la App SAPO Chile aquí:\n'
-                        'https://sapogis.ifop.cl/descargas/sapo_chile.apk',
+                        'https://giscc.ifop.cl/descargas/sapo_chile.apk',
                     subject: 'App SAPO Chile',
                   );
                 },

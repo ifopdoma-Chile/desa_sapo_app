@@ -7,6 +7,17 @@ Andrés García F.
 
 Comandos:
 Revisar: git status
+# Ver la URL exacta del remoto
+git remote -v
+
+# Ver en qué rama estás y cuál es el upstream
+git branch -vv
+
+# Confirmar que tus últimos commits realmente están en origin/master
+git log --oneline --decorate -n 5
+git ls-remote --heads origin
+
+
 
 Actualizar hacia el servidor:
 git add .
@@ -21,10 +32,13 @@ Cambiar versión en versionv2.json: el número de la versión
 Aumentar número de versión en: pubspec.yaml
 
 Generar APK:
-flutter clean 
+flutter clean
 flutter pub get
 flutter build apk --release
 
-Publicar APK:
+Publicar APK en servidor 10.10.10.152:
+scp ./versionv2.json agarcia@10.10.10.152:/Data/python/sapo2024/Sitio_web/descargas/versionv2.json
+scp ./build/app/outputs/flutter-apk/app-release.apk agarcia@10.10.10.152:/Data/python/sapo2024/Sitio_web/descargas/sapo_chile.apk
+
 scp ./versionv2.json agarcia@10.10.10.193:/Data/sapo2024/Sitio_web/descargas/versionv2.json
 scp ./build/app/outputs/flutter-apk/app-release.apk agarcia@10.10.10.193:/Data/sapo2024/Sitio_web/descargas/sapo_chile.apk
