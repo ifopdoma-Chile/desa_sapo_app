@@ -50,6 +50,7 @@ Future<void> checkForUpdate(BuildContext context) async {
       String currentVersion = packageInfo.version;
 
       if (latestVersion != currentVersion) {
+        if (!context.mounted) return;
         _showUpdateDialog(context, apkUrl);
       }
     }
@@ -84,6 +85,7 @@ Future<void> _downloadWithProgress(BuildContext context, String url) async {
   final filePath = "${dir!.path}/update.apk";
 
   double progress = 0;
+  StateSetter? dialogSetState;
 
   showDialog(
     context: context,
@@ -91,6 +93,7 @@ Future<void> _downloadWithProgress(BuildContext context, String url) async {
     builder: (_) {
       return StatefulBuilder(
         builder: (context, setState) {
+          dialogSetState = setState;
           return AlertDialog(
             title: const Text("Descargando actualización"),
             content: Column(
@@ -111,18 +114,27 @@ Future<void> _downloadWithProgress(BuildContext context, String url) async {
     },
   );
 
-  await Dio().download(
-    url,
-    filePath,
-    onReceiveProgress: (received, total) {
-      if (total != -1) {
-        progress = received / total;
-        (context as Element).markNeedsBuild();
-      }
-    },
-  );
+  try {
+    await Dio().download(
+      url,
+      filePath,
+      onReceiveProgress: (received, total) {
+        if (total != -1) {
+          if (dialogSetState != null) {
+            dialogSetState!(() {
+              progress = received / total;
+            });
+          }
+        }
+      },
+    );
+  } catch (e) {
+    debugPrint("Error downloading APK: $e");
+  }
 
-  Navigator.pop(context); // cerrar diálogo progreso
+  if (context.mounted) {
+    Navigator.pop(context); // cerrar diálogo progreso
+  }
   OpenFilex.open(filePath);
 }
 
@@ -258,7 +270,7 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           const Text(
-            "Sistema de Alerta, Predicción y Observación (SAPO) surge como una solución innovadora e integrada para enfrentar problemáticas de Cambio Climático. Este sistema ofrece capacidades avanzadas de monitoreo en tiempo real, predicción climática y análisis de datos para optimizar la gestión sostenible de las pesquerías en la región del GEMCH.",
+            "Sistema de Alerta, Predicción y Observación (SAPO) surge como una solución innovadora e integrada para enfrentar problemáticas de fenómenos ambientales. Este sistema ofrece capacidades avanzadas de monitoreo en tiempo real, predicción climática y análisis de datos para optimizar la gestión sostenible de las pesquerías en la región del GEMCH.",
             style: TextStyle(fontSize: 16),
             textAlign: TextAlign.center,
           ),

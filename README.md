@@ -28,13 +28,36 @@ Actualizar desde el servidor:
 git pull
 
 Actualizar Versión:
-Cambiar versión en versionv2.json: el número de la versión
+Cambiar versión en:
+pubspec.yaml
+versionv2.json: el número de la versión
 Aumentar número de versión en: pubspec.yaml
 
 Generar APK:
 flutter clean
 flutter pub get
 flutter build apk --release
+
+## Probar en Móvil Conectado
+
+**Revisar dispositivos:**
+```bash
+flutter devices
+```
+
+**Ejecutar directamente:**
+```bash
+flutter run
+```
+
+**Instalar APK manualmente (si ya existe):**
+```bash
+# Desinstalar versión previa (si da error de firmas)
+adb uninstall com.example.sapo_chile
+
+# Instalar nueva versión debug
+adb install build/app/outputs/flutter-apk/app-debug.apk
+```
 
 Publicar APK en servidor 10.10.10.152:
 scp ./versionv2.json agarcia@10.10.10.152:/Data/python/sapo2024/Sitio_web/descargas/versionv2.json
