@@ -2,7 +2,7 @@ name: sapo_chile
 description: "Visualizador de mapas oceanograficos."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 1.0.15+3
+version: 1.0.17+3
 
 environment:
   sdk: ^3.11.0
@@ -20,7 +20,7 @@ dependencies:
   share_plus: ^9.0.0
   package_info_plus: ^8.0.0
   dio: ^5.4.0
-  open_filex: ^4.3.4
+  flutter_app_installer: ^2.0.0
   path_provider: ^2.1.2
 
 dev_dependencies:

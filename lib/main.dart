@@ -9,7 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:open_filex/open_filex.dart';
+import 'package:flutter_app_installer/flutter_app_installer.dart';
 
 // const Color primaryBlue = Colors.blue;
 const Color primaryBlue = Color(0xFF002E5D);
@@ -135,7 +135,19 @@ Future<void> _downloadWithProgress(BuildContext context, String url) async {
   if (context.mounted) {
     Navigator.pop(context); // cerrar diálogo progreso
   }
-  OpenFilex.open(filePath);
+
+  // Pequeño delay para que se cierre el diálogo antes de abrir el APK
+  await Future.delayed(const Duration(milliseconds: 300));
+
+  // Instalar APK usando flutter_app_installer
+  await FlutterAppInstaller().installApk(
+    filePath: filePath,
+    silently: false,
+  );
+
+  // 🔥 IMPORTANTE: Cerramos la app para que no quede la versión anterior corriendo
+  await Future.delayed(const Duration(seconds: 1));
+  exit(0);
 }
 
 
@@ -270,7 +282,7 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           const Text(
-            "Sistema de Alerta, Predicción y Observación (SAPO) surge como una solución innovadora e integrada para enfrentar problemáticas de fenómenos ambientales. Este sistema ofrece capacidades avanzadas de monitoreo en tiempo real, predicción climática y análisis de datos para optimizar la gestión sostenible de las pesquerías en la región del GEMCH.",
+            "El Sistema de Alerta, Predicción y Observación (SAPO) es una plataforma integrada que combina monitoreo ambiental en tiempo real, pronósticos climáticos y análisis de datos para apoyar la gestión sostenible de las pesquerías y la toma de decisiones en la región de la Gran Ecosistema Marino de la Corriente de Humboldt (GEMCH).",
             style: TextStyle(fontSize: 16),
             textAlign: TextAlign.center,
           ),
