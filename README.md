@@ -19,7 +19,7 @@ git ls-remote --heads origin
 
 
 
-Actualizar hacia el servidor:
+# Actualizar hacia el servidor:
 git add .
 git commit -m "Actualización: descripción del cambio o mejoras"
 git push
