@@ -199,12 +199,12 @@ class _HomeScreenState extends State<HomeScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text("Acerca de SAPO Chile"),
+        title: const Text("Acerca de SIOM Chile"),
         content: SingleChildScrollView(
           child: ListBody(
             children: [
               const Text(
-                  "Sistema de Alerta, Predicción y Observación."),
+                  "Sistema Integrado de Observación Marina."),
               const SizedBox(height: 20),
               Text("Versión $_version"),
               const SizedBox(height: 10),
@@ -261,7 +261,7 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         backgroundColor: primaryBlue,
         title: const Text(
-          "SAPO Chile",
+          "SIOM Chile",
           style: TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.bold,
@@ -282,7 +282,7 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           const Text(
-            "El Sistema de Alerta, Predicción y Observación (SAPO) es una plataforma integrada que combina monitoreo ambiental en tiempo real, pronósticos climáticos y análisis de datos para apoyar la gestión sostenible de las pesquerías y la toma de decisiones en la región de la Gran Ecosistema Marino de la Corriente de Humboldt (GEMCH).",
+            "El Sistema Integrado de Observación Marina (SIOM) es una plataforma integrada que combina monitoreo ambiental en tiempo real, pronósticos climáticos y análisis de datos para apoyar la gestión sostenible de las pesquerías y la toma de decisiones en la región de la Gran Ecosistema Marino de la Corriente de Humboldt (GEMCH).",
             style: TextStyle(fontSize: 16),
             textAlign: TextAlign.center,
           ),
@@ -366,9 +366,9 @@ class _HomeScreenState extends State<HomeScreen> {
               ElevatedButton.icon(
                 onPressed: () {
                   Share.share(
-                    'Descarga la App SAPO Chile aquí:\n'
-                        'https://giscc.ifop.cl/descargas/sapo_chile.apk',
-                    subject: 'App SAPO Chile',
+                    'Descarga la App SIOM Chile aquí:\n'
+                        'https://giscc.ifop.cl/descargas/siom_chile.apk',
+                    subject: 'App SIOM Chile',
                   );
                 },
                 icon: const Icon(Icons.share),

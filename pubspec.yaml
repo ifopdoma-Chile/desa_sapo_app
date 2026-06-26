@@ -2,7 +2,7 @@ name: sapo_chile
 description: "Visualizador de mapas oceanograficos."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 1.0.17+3
+version: 1.0.18+4
 
 environment:
   sdk: ^3.11.0

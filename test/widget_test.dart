@@ -16,6 +16,6 @@ void main() {
     await tester.pumpWidget(const SapoChileApp());
 
     // Verify that the title is present.
-    expect(find.text('SAPO Chile'), findsOneWidget);
+    expect(find.text('SIOM Chile'), findsOneWidget);
   });
 }
