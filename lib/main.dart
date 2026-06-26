@@ -80,6 +80,23 @@ void _showUpdateDialog(BuildContext context, String apkUrl) {
   );
 }
 
+Future<void> _showErrorDialog(BuildContext context, String message) {
+  if (!context.mounted) return Future.value();
+  return showDialog(
+    context: context,
+    builder: (_) => AlertDialog(
+      title: const Text("Error"),
+      content: Text(message),
+      actions: [
+        TextButton(
+          child: const Text('Cerrar'),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ],
+    ),
+  );
+}
+
 Future<void> _downloadWithProgress(BuildContext context, String url) async {
   final dir = await getExternalStorageDirectory();
   final filePath = "${dir!.path}/update.apk";
@@ -130,6 +147,11 @@ Future<void> _downloadWithProgress(BuildContext context, String url) async {
     );
   } catch (e) {
     debugPrint("Error downloading APK: $e");
+    if (context.mounted) {
+      Navigator.pop(context);
+      _showErrorDialog(context, "Error al descargar la actualización:\n$e");
+    }
+    return;
   }
 
   if (context.mounted) {
@@ -139,15 +161,26 @@ Future<void> _downloadWithProgress(BuildContext context, String url) async {
   // Pequeño delay para que se cierre el diálogo antes de abrir el APK
   await Future.delayed(const Duration(milliseconds: 300));
 
-  // Instalar APK usando flutter_app_installer
-  await FlutterAppInstaller().installApk(
-    filePath: filePath,
-    silently: false,
-  );
-
-  // 🔥 IMPORTANTE: Cerramos la app para que no quede la versión anterior corriendo
-  await Future.delayed(const Duration(seconds: 1));
-  exit(0);
+  // Intentar instalar con flutter_app_installer
+  try {
+    await FlutterAppInstaller().installApk(
+      filePath: filePath,
+      silently: false,
+    );
+    // Si llegamos aquí, la instalación se inició correctamente
+    await Future.delayed(const Duration(seconds: 1));
+    exit(0);
+  } catch (e) {
+    debugPrint("Error installing APK with flutter_app_installer: $e");
+    // Fallback: abrir el APK con el instalador del sistema usando Process
+    if (context.mounted) {
+      _showErrorDialog(context,
+        "La descarga se completó pero no se pudo iniciar la instalación automática.\n\n"
+        "Por favor, busca el archivo 'update.apk' en tus descargas e instálalo manualmente.\n\n"
+        "Error: $e"
+      );
+    }
+  }
 }
 
 
